@@ -116,3 +116,25 @@ test('CSV export quotes cells and neutralises spreadsheet formulas', async () =>
   assert.match(csv, /"'=HYPERLINK/);
   assert.ok(csv.startsWith('\ufeffword,type,meaning,source,added'));
 });
+
+test('seed upgrade: untouched starter words get new types; edited/deleted/user words are left alone', async () => {
+  const store = new MemoryStore();
+  const v1 = [{ word: 'alpha', meaning: 'a', type: null }, { word: 'beta', meaning: 'b', type: null }, { word: 'gamma', meaning: 'c', type: null }];
+  const first = createDictionary({ store, lookupOnline: found('x'), seed: v1, seedVersion: 1 });
+  await first.init();
+  await first.edit('beta', { meaning: 'my own wording', type: 'Not Defined' });   // user edit
+  await first.remove('gamma');                                                     // user delete
+  await first.add({ word: 'mine', meaning: 'user word', type: 'Not Defined' });
+
+  const v2 = [{ word: 'alpha', meaning: 'a', type: 'noun' }, { word: 'beta', meaning: 'b', type: 'verb' }, { word: 'gamma', meaning: 'c', type: 'noun' }];
+  const second = createDictionary({ store, lookupOnline: found('x'), seed: v2, seedVersion: 2 });
+  await second.init();
+  assert.equal(second.get('alpha').type, 'noun');                // upgraded
+  assert.equal(second.get('beta').type, 'Not Defined');          // edited -> untouched
+  assert.equal(second.has('gamma'), false);                      // deleted -> not resurrected
+  assert.equal(second.get('mine').type, 'Not Defined');          // user word -> untouched
+
+  const third = createDictionary({ store, lookupOnline: found('x'), seed: v2, seedVersion: 2 });   // runs once only
+  await third.init();
+  assert.equal(third.get('alpha').type, 'noun');
+});

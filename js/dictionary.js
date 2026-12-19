@@ -61,7 +61,7 @@ const csvCell = (value) => {
 };
 
 // ── The service ──────────────────────────────────────────────────────────────
-export function createDictionary({ store, lookupOnline, seed = [], now = Date.now }) {
+export function createDictionary({ store, lookupOnline, seed = [], seedVersion = 1, now = Date.now }) {
   const bus = createEmitter();
   const words = new Map();                         // in-memory index: word -> entry (reads are instant)
 
@@ -91,8 +91,28 @@ export function createDictionary({ store, lookupOnline, seed = [], now = Date.no
         });
         await store.putMany(starter);
         await store.setMeta('seeded', true);       // so words the user deletes never come back
+        await store.setMeta('seedVersion', seedVersion);
       }
       for (const entry of await store.getAll()) words.set(entry.word, makeEntry(entry));
+
+      // Starter list got better since this browser planted it? Upgrade the starter words the user
+      // never touched (source 'seed', never edited). Edited, deleted or added words are left alone.
+      if (((await store.getMeta('seedVersion')) ?? 1) < seedVersion) {
+        const upgraded = [];
+        for (const s of seed) {
+          const word = normalizeWord(s.word);
+          const current = words.get(word);
+          const type = normalizeType(s.type);
+          if (current && current.source === 'seed' && current.updatedAt === current.createdAt && current.type !== type) {
+            upgraded.push(makeEntry({ ...current, type }));
+          }
+        }
+        if (upgraded.length) {
+          await store.putMany(upgraded);
+          for (const e of upgraded) words.set(e.word, e);
+        }
+        await store.setMeta('seedVersion', seedVersion);
+      }
       bus.emit('change', { kind: 'loaded' });
     },
 

@@ -1,7 +1,5 @@
 # Lexicon — your dictionary, written in stars
 
-## [Click Here to visit the site](https://sjkaran.github.io/lexicon/)
-
 A personal dictionary that runs entirely in the browser — no server, no build step, works offline.
 Search any word; every word you learn becomes a star in your own constellation.
 

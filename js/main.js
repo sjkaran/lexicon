@@ -12,7 +12,7 @@
 import { createStore } from './store.js';
 import { createDictionary } from './dictionary.js';
 import { lookupOnline } from './providers.js';
-import seed from '../data/words-seed.js';
+import seed, { SEED_VERSION } from '../data/words-seed.js';
 import { createSky } from './sky.js';
 import { createToaster } from './ui/toast.js';
 import { createSearch } from './ui/search.js';
@@ -32,7 +32,7 @@ async function boot() {
 
   // 1 ── data layer
   const store = await createStore();
-  const dict = createDictionary({ store, lookupOnline, seed });
+  const dict = createDictionary({ store, lookupOnline, seed, seedVersion: SEED_VERSION });
   await dict.init();
 
   // 2 ── view pieces (some need `actions`, which is defined below; they only call it later)
