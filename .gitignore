@@ -1,0 +1,7 @@
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+# Old Flask version's local database (not needed by the static site)
+dictionary.db
+*.db.bak

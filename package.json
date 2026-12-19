@@ -1,0 +1,11 @@
+{
+  "name": "lexicon",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Lexicon — a dictionary written in stars. Static site: no build step, no backend.",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "test": "node --test"
+  }
+}

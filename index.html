@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lexicon — your dictionary, written in stars</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="A personal dictionary that works offline. Look up any word; every word you learn becomes a star.">
+<meta name="theme-color" content="#07070d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script>if (location.protocol === 'file:') document.documentElement.classList.add('is-file');</script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+
+<div class="file-warning" role="alert">
+  Browsers block ES modules on <code>file://</code>. Run <code>python -m http.server 8000</code> in this folder and open
+  <a href="http://localhost:8000">http://localhost:8000</a> — or just use the GitHub Pages site.
+</div>
+
+<!-- Backdrop: nebula glow, the star canvas, a vignette -->
+<div class="nebula nebula--a" aria-hidden="true"></div>
+<div class="nebula nebula--b" aria-hidden="true"></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+<div class="tip" id="tip" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="brand">Lex<b>icon</b></div>
+  <nav class="top__nav" aria-label="Main">
+    <span class="net" id="net" hidden>Offline · saved words still work</span>
+    <button class="pill" id="btn-install" hidden>⤓ <span class="label">Install</span></button>
+    <button class="pill" id="btn-add"><span aria-hidden="true">✦</span> <span class="label">Coin a word</span></button>
+    <button class="pill" id="btn-lib" aria-expanded="false" aria-controls="panel">
+      <span aria-hidden="true">✧</span> <span class="label">Constellation ·</span> <span id="count">0</span>
+    </button>
+  </nav>
+</header>
+
+<main id="stage">
+  <section class="hero" id="hero">
+    <p class="kicker">Your dictionary, written in stars</p>
+
+    <div class="search" id="search">
+      <input id="q" type="text" placeholder="Speak a word…" autocomplete="off" autocapitalize="off"
+             spellcheck="false" enterkeyhint="search" aria-label="Look up a word"
+             role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list" autofocus>
+      <ul class="suggest" id="suggest" role="listbox" aria-label="Saved words" hidden></ul>
+    </div>
+
+    <p class="hint" id="hint" role="status" aria-live="polite">Press Enter · every word you learn becomes a star</p>
+    <div class="quick">
+      <button class="pill sm" id="btn-surprise">✧ Surprise me</button>
+      <span class="keys" aria-hidden="true">press <kbd>/</kbd> to search</span>
+    </div>
+
+    <article class="folio" id="folio" hidden aria-live="polite"></article>
+  </section>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="panel" id="panel" aria-label="Your constellation" inert>
+  <div class="panel__head">
+    <div>
+      <h2>Your constellation</h2>
+      <p class="panel__sub" id="sub"></p>
+    </div>
+    <button class="icon-btn" id="btn-close" aria-label="Close constellation">✕</button>
+  </div>
+  <div class="panel__tools">
+    <input id="filter" class="field" type="search" placeholder="Filter your stars…" aria-label="Filter saved words" autocomplete="off">
+    <select id="sort" class="field" aria-label="Sort order">
+      <option value="new">Newest</option>
+      <option value="az">A → Z</option>
+      <option value="type">By type</option>
+    </select>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Filter by type"></div>
+  <ul class="list" id="list"></ul>
+  <div class="panel__foot">
+    <div class="panel__actions">
+      <button class="pill sm" data-act="export-json">Export JSON</button>
+      <button class="pill sm" data-act="export-csv">Export CSV</button>
+      <button class="pill sm" data-act="import">Import</button>
+    </div>
+    <p class="storage" id="storage"></p>
+  </div>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+</aside>
+
+<dialog class="dlg" id="dlg" aria-labelledby="dlg-title">
+  <form class="dlg__body" id="dlg-form" novalidate>
+    <h3 id="dlg-title">Coin a word</h3>
+    <label class="lbl" for="dlg-word">Word</label>
+    <input class="field" id="dlg-word" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100">
+    <label class="lbl" for="dlg-type">Type</label>
+    <select class="field" id="dlg-type"></select>
+    <label class="lbl" for="dlg-meaning">Meaning</label>
+    <textarea class="field" id="dlg-meaning" rows="4" placeholder="Your own definition…" maxlength="2000"></textarea>
+    <p class="form-error" id="dlg-error" role="alert"></p>
+    <div class="row">
+      <button type="button" class="pill" id="dlg-cancel">Cancel</button>
+      <button type="submit" class="pill pill--gold" id="dlg-save">Save to the sky</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<noscript><p class="noscript">Lexicon needs JavaScript to run.</p></noscript>
+</body>
+</html>
